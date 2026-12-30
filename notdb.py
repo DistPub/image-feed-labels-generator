@@ -168,6 +168,8 @@ def main(dev, token, password):
     hostname_rows = cursor.fetchall()
     cursor.execute("SELECT topic FROM not_good_topic")
     topic_rows = cursor.fetchall()
+    cursor.execute("SELECT tag FROM not_good_tag")
+    tag_rows = cursor.fetchall()
 
     # fetch pastebin for not chinese website
     response = requests.get("https://pastebin.smitechow.com/~notcnweb")
@@ -177,6 +179,15 @@ def main(dev, token, password):
 
     add_hostname = set(new_hostname_rows) - set(hostname_rows)
     removed_hostname = set(hostname_rows) - set(new_hostname_rows)
+
+    # fetch pastebin for not good tag
+    response = requests.get("https://pastebin.smitechow.com/~not_good_tag")
+    data = response.json()
+    data = list(set(data))
+    new_tag_rows = [(x,) for x in data]
+
+    add_tag = set(new_tag_rows) - set(tag_rows)
+    removed_tag = set(tag_rows) - set(new_tag_rows)
 
     # fetch not good topic
     response = requests.get("https://pastebin.smitechow.com/~not_good_topics")
@@ -250,6 +261,8 @@ def main(dev, token, password):
         and not removed_did
         and not add_topic
         and not removed_topic
+        and not add_tag
+        and not removed_tag
     ):
         print(f"not changed, skip update not.db")
         cursor.close()
@@ -259,6 +272,7 @@ def main(dev, token, password):
     cursor.execute("""DROP TABLE IF EXISTS not_chinese_website""")
     cursor.execute("""DROP TABLE IF EXISTS not_good_user""")
     cursor.execute("""DROP TABLE IF EXISTS not_good_topic""")
+    cursor.execute("""DROP TABLE IF EXISTS not_good_tag""")
     # 创建一个表
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS not_chinese_website (
@@ -274,9 +288,20 @@ def main(dev, token, password):
         topic STRING PRIMARY KEY
     )
     """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS not_good_tag (
+        tag STRING PRIMARY KEY
+    )
+    """)
     print(f"update not chinese website {len(new_hostname_rows)}")
     cursor.executemany(
         """INSERT INTO not_chinese_website (hostname) VALUES (?)""", new_hostname_rows
+    )
+    conn.commit()
+    
+    print(f"update not good tag {len(new_tag_rows)}")
+    cursor.executemany(
+        """INSERT INTO not_good_tag (tag) VALUES (?)""", new_tag_rows
     )
     conn.commit()
 
