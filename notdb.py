@@ -160,6 +160,26 @@ def main(dev, token, password):
 
     # 创建一个游标对象，用于执行 SQL 语句
     cursor = conn.cursor()
+    # 创建一个表
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS not_chinese_website (
+        hostname STRING PRIMARY KEY
+    )""")
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS not_good_user (
+        did STRING PRIMARY KEY
+    )
+    """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS not_good_topic (
+        topic STRING PRIMARY KEY
+    )
+    """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS not_good_tag (
+        tag STRING PRIMARY KEY
+    )
+    """)
 
     # get old
     cursor.execute("SELECT did FROM not_good_user")
